@@ -40,12 +40,12 @@ jobs:
 
       - name: Install web dependencies & build production bundle
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Generate native Capacitor 7 Android project
         run: |
-          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --legacy-peer-deps --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android
 
       - name: Apply native camera, microphone, gallery saver & PitchRoll icon patches
@@ -57,8 +57,9 @@ jobs:
       - name: Build installable Android APK
         working-directory: android
         run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../PitchRoll-Android.apk
           ls -lh ../PitchRoll-Android.apk
 

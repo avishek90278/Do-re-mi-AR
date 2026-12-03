@@ -3,7 +3,7 @@
 Everything is pre-configured so you can build a **100% free standalone native Android `.apk`** with zero local Android Studio installation, zero paid services, and unlimited free downloads via GitHub Releases.
 
 ## What Is Already Built Into Your Native APK
-- **Offline-ready Android app** bundled with your 3D Three.js AR game (`capacitor.config.ts`).
+- **Offline-ready Android app** bundled with your 3D Three.js AR game (`capacitor.config.json`).
 - **Automatic Android Camera & Microphone permission prompts** inside WebView (`scripts/configure-android-native.mjs`).
 - **Native Gallery Video Saving**: tapping **Save Video** after recording saves your clip straight into **Movies/PitchRoll** on Android.
 - **Custom PitchRoll Launcher Icon** automatically installed into Android's `mipmap-*` folders.
