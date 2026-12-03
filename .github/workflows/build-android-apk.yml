@@ -1,0 +1,86 @@
+name: Build Free Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release version tag (creates a free public download link on GitHub Releases)'
+        required: true
+        default: 'v1.0.0'
+      publish_release:
+        description: 'Publish PitchRoll-Android.apk to GitHub Releases automatically'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21 (for Capacitor 7 & Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install web dependencies & build production bundle
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
+
+      - name: Generate native Capacitor 7 Android project
+        run: |
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap add android
+
+      - name: Apply native camera, microphone, gallery saver & PitchRoll icon patches
+        run: node scripts/configure-android-native.mjs
+
+      - name: Sync production web bundle into Android assets
+        run: npx cap sync android
+
+      - name: Build installable Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../PitchRoll-Android.apk
+          ls -lh ../PitchRoll-Android.apk
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PitchRoll-Android-APK
+          path: PitchRoll-Android.apk
+
+      - name: Publish Free Public Download on GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          name: PitchRoll Android APK (${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }})
+          body: |
+            ## PitchRoll — Do Re Mi AR (Free Native Android APK)
+
+            Download **PitchRoll-Android.apk** below and tap to install on any Android phone (no Google Play Store required).
+
+            - Full-screen front camera + 3D Do–Re–Mi–Fa–So–La–Ti voice-pitch gameplay
+            - Offline-ready native Android app with camera & microphone permissions built in
+            - Built-in funny-voice video recording saved directly to **Movies/PitchRoll**
+          files: PitchRoll-Android.apk
+          make_latest: true

@@ -1,0 +1,6 @@
+{
+  "name": "PitchRoll — Do Re Mi AR",
+  "description": "3D voice-pitch-controlled AR singing game. Sing Do Re Mi Fa So La Ti to guide the rolling orange ball through wooden musical gates.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
